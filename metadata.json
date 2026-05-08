@@ -1,0 +1,6 @@
+{
+  "name": "GHOST - Smart Greenhouse IoT",
+  "description": "High-performance IoT monitoring and control platform for smart greenhouses with real-time telemetry, device shadow synchronization, and RBAC security.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

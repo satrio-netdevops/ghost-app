@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # Relational Database: PostgreSQL
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: ghost_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ghost_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ghost_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-ghost_relational}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ghost_postgres_data:/var/lib/postgresql/data
+
+  # Time-Series Database: InfluxDB
+  influx_db:
+    image: influxdb:2.7-alpine
+    container_name: ghost_influx
+    restart: always
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=ghost_admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=ghost_pass_strong
+      - DOCKER_INFLUXDB_INIT_ORG=ghost_org
+      - DOCKER_INFLUXDB_INIT_BUCKET=telemetry
+    ports:
+      - "8086:8086"
+    volumes:
+      - ghost_influx_data:/var/lib/influxdb2
+
+  # MQTT Broker: Eclipse Mosquitto
+  mqtt_broker:
+    image: eclipse-mosquitto:2.0
+    container_name: ghost_mosquitto
+    restart: always
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+    ports:
+      - "1883:1883"   # Standard MQTT
+      - "9001:9001"   # MQTT over WebSockets
+    depends_on:
+      - postgres_db
+
+volumes:
+  ghost_postgres_data:
+  ghost_influx_data:
